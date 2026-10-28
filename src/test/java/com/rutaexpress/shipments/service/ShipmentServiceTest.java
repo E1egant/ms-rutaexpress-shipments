@@ -64,6 +64,7 @@ class ShipmentServiceTest {
         assertThat(response.status()).isEqualTo(ShipmentStatus.CREATED);
         verify(eventPublisher).publish(any(Shipment.class));
         verify(notificationPublisher).publish(eq("email"), eq("a@x.com"), anyString(), anyString());
+        verify(notificationPublisher).publishLabel(eq(response.trackingNumber()), eq("a@x.com"));
     }
 
     @Test
@@ -86,6 +87,17 @@ class ShipmentServiceTest {
 
         assertThat(response.status()).isEqualTo(ShipmentStatus.ASSIGNED);
         verify(eventPublisher).publish(any(Shipment.class));
+    }
+
+    @Test
+    void pickedUpPublicaElTicketDeBodega() {
+        Shipment shipment = shipmentWith(ShipmentStatus.ASSIGNED);
+        when(repository.findById(1L)).thenReturn(Optional.of(shipment));
+        when(repository.save(any(Shipment.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        service.updateStatus(1L, ShipmentStatus.PICKED_UP);
+
+        verify(notificationPublisher).publishWarehouseTicket("RE-ABC123", "a@x.com");
     }
 
     @Test

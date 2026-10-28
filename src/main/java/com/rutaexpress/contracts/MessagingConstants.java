@@ -1,13 +1,13 @@
 package com.rutaexpress.contracts;
 
 /**
- * Nombres canónicos de los recursos de mensajería (cola RabbitMQ y topic Kafka).
+ * Nombres canónicos de la mensajería. Los de RabbitMQ viven en application.yml
+ * (rutaexpress.rabbit.*); aquí solo queda el topic de Kafka.
  */
 public final class MessagingConstants {
 
     private MessagingConstants() {
     }
 
-    public static final String NOTIFICATIONS_QUEUE = "rutaexpress.notifications";
     public static final String SHIPMENT_EVENTS_TOPIC = "shipment-events";
 }

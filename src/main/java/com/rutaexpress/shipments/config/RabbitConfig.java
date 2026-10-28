@@ -1,19 +1,23 @@
 package com.rutaexpress.shipments.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.rutaexpress.contracts.MessagingConstants;
-import org.springframework.amqp.core.Queue;
-import org.springframework.amqp.core.QueueBuilder;
+import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * El exchange se declara aquí también (idempotente) para que publicar nunca falle por ausencia;
+ * colas, DLQ y bindings los declara el consumidor (ms-rutaexpress-notify).
+ */
 @Configuration
+@EnableConfigurationProperties(RabbitProperties.class)
 public class RabbitConfig {
 
     @Bean
-    Queue notificationsQueue() {
-        return QueueBuilder.durable(MessagingConstants.NOTIFICATIONS_QUEUE).build();
+    DirectExchange cmdDirectExchange(RabbitProperties properties) {
+        return new DirectExchange(properties.directExchange(), true, false);
     }
 
     @Bean

@@ -24,6 +24,14 @@ spring:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
 
+rutaexpress:
+  rabbit:
+    direct-exchange: cmd.direct
+    routing:
+      email-send: email.send
+      warehouse-ticket: warehouse.ticket
+      label-gen: label.gen
+
 server:
   port: 8081
 

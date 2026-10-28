@@ -39,6 +39,7 @@ public class ShipmentService {
         eventPublisher.publish(saved);
         notificationPublisher.publish("email", saved.getRecipient().getEmail(),
                 "Envío registrado", "Tu envío " + saved.getTrackingNumber() + " fue registrado.");
+        notificationPublisher.publishLabel(saved.getTrackingNumber(), saved.getRecipient().getEmail());
         return mapper.toResponse(saved);
     }
 
@@ -61,6 +62,9 @@ public class ShipmentService {
         shipment.setStatus(target);
         Shipment saved = repository.save(shipment);
         eventPublisher.publish(saved);
+        if (target == ShipmentStatus.PICKED_UP) {
+            notificationPublisher.publishWarehouseTicket(saved.getTrackingNumber(), saved.getRecipient().getEmail());
+        }
         if (target == ShipmentStatus.DELIVERED) {
             notificationPublisher.publish("email", saved.getRecipient().getEmail(),
                     "Entrega completada", "Tu envío " + saved.getTrackingNumber() + " fue entregado.");

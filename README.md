@@ -1,6 +1,6 @@
 # ms-rutaexpress-shipments
 
-CRUD de envíos y máquina de estados (CREADO → ACEPTADO → EN_BODEGA → EN_RUTA → ENTREGADO / CANCELADO). Publica eventos a RabbitMQ (notificaciones) y Kafka (auditoría/reportes).
+CRUD de envíos y máquina de estados (CREADO → ACEPTADO → EN_BODEGA → EN_RUTA → ENTREGADO / CANCELADO). Publica comandos a RabbitMQ (`cmd.direct`: `email.send`, `warehouse.ticket`, `label.gen`, con envelope) y Kafka (auditoría/reportes).
 
 Spring Boot 3.3.5, Java 17+, Maven (`./mvnw`). Puerto local: **8081**. Responsable: Diego / Claude (código inicial: opencode).
 
@@ -25,7 +25,7 @@ Spring Boot 3.3.5, Java 17+, Maven (`./mvnw`). Puerto local: **8081**. Responsab
 
 ## Pruebas
 
-`./mvnw test` ejecuta 14 pruebas: servicio de envíos (máquina de estados) y seguridad por perfil `secure`. No necesitan brokers ni base de datos externos (H2 en memoria; los listeners de RabbitMQ/Kafka se desactivan en los tests).
+`./mvnw test` ejecuta 18 pruebas: servicio de envíos (máquina de estados) y seguridad por perfil `secure`. No necesitan brokers ni base de datos externos (H2 en memoria; los listeners de RabbitMQ/Kafka se desactivan en los tests).
 
 ## Ejecutar
 

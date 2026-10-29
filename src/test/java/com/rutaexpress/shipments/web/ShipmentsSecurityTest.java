@@ -2,6 +2,7 @@ package com.rutaexpress.shipments.web;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -38,6 +39,21 @@ class ShipmentsSecurityTest {
     void bodegaNoPuedeCrearEnvios() throws Exception {
         mvc.perform(post("/api/shipments").with(jwt().authorities(new SimpleGrantedAuthority("ROLE_Bodega")))
                         .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void cambiarEstadoConRolBodegaPasaLaSeguridad() throws Exception {
+        // regresión: el patrón del matcher era inválido y devolvía 500
+        mvc.perform(patch("/api/shipments/999/status").with(jwt().authorities(new SimpleGrantedAuthority("ROLE_Bodega")))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"PICKED_UP\"}"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void cambiarEstadoConRolClienteRetorna403() throws Exception {
+        mvc.perform(patch("/api/shipments/1/status").with(jwt().authorities(new SimpleGrantedAuthority("ROLE_Cliente")))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"PICKED_UP\"}"))
                 .andExpect(status().isForbidden());
     }
 

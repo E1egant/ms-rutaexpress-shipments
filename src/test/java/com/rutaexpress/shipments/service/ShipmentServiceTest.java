@@ -5,6 +5,7 @@ import com.rutaexpress.contracts.dto.PackageDto;
 import com.rutaexpress.contracts.dto.RecipientDto;
 import com.rutaexpress.contracts.dto.ShipmentRequest;
 import com.rutaexpress.contracts.dto.ShipmentResponse;
+import com.rutaexpress.shipments.catalog.CapacityClient;
 import com.rutaexpress.shipments.domain.PackageInfo;
 import com.rutaexpress.shipments.domain.Recipient;
 import com.rutaexpress.shipments.domain.Shipment;
@@ -25,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -37,12 +39,14 @@ class ShipmentServiceTest {
     ShipmentEventPublisher eventPublisher;
     @Mock
     NotificationPublisher notificationPublisher;
+    @Mock
+    CapacityClient capacityClient;
 
     ShipmentService service;
 
     @BeforeEach
     void setUp() {
-        service = new ShipmentService(repository, new ShipmentMapper(), eventPublisher, notificationPublisher);
+        service = new ShipmentService(repository, new ShipmentMapper(), eventPublisher, notificationPublisher, capacityClient);
     }
 
     @Test
@@ -62,7 +66,7 @@ class ShipmentServiceTest {
         assertThat(response.id()).isEqualTo(1L);
         assertThat(response.trackingNumber()).startsWith("RE-");
         assertThat(response.status()).isEqualTo(ShipmentStatus.CREATED);
-        verify(eventPublisher).publish(any(Shipment.class));
+        verify(eventPublisher).publish(any(Shipment.class), isNull());
         verify(notificationPublisher).publish(eq("email"), eq("a@x.com"), anyString(), anyString());
         verify(notificationPublisher).publishLabel(eq(response.trackingNumber()), eq("a@x.com"));
     }
@@ -86,7 +90,8 @@ class ShipmentServiceTest {
         ShipmentResponse response = service.updateStatus(1L, ShipmentStatus.ASSIGNED);
 
         assertThat(response.status()).isEqualTo(ShipmentStatus.ASSIGNED);
-        verify(eventPublisher).publish(any(Shipment.class));
+        verify(capacityClient).reserve(shipment);
+        verify(eventPublisher).publish(any(Shipment.class), eq(ShipmentStatus.CREATED));
     }
 
     @Test

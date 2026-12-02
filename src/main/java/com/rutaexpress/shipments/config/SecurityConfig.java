@@ -33,7 +33,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/h2-console/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/shipments")
-                        .hasAnyRole(Roles.OPERADOR, Roles.ADMIN)
+                        .hasAnyRole(Roles.OPERADOR, Roles.ADMIN, Roles.CLIENTE)
                         .requestMatchers(HttpMethod.PATCH, "/api/shipments/*/status")
                         .hasAnyRole(Roles.OPERADOR, Roles.BODEGA, Roles.ADMIN)
                         .requestMatchers("/api/shipments/**").authenticated()

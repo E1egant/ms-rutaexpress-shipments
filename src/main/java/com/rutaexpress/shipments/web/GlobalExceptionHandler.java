@@ -1,6 +1,7 @@
 package com.rutaexpress.shipments.web;
 
 import com.rutaexpress.contracts.dto.ErrorResponse;
+import com.rutaexpress.shipments.exception.CapacityException;
 import com.rutaexpress.shipments.exception.InvalidStateTransitionException;
 import com.rutaexpress.shipments.exception.ResourceNotFoundException;
 import java.time.Instant;
@@ -20,6 +21,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidStateTransitionException.class)
     public ResponseEntity<ErrorResponse> conflict(InvalidStateTransitionException ex) {
         return build(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(CapacityException.class)
+    public ResponseEntity<ErrorResponse> capacity(CapacityException ex) {
+        return build(ex.status(), ex.getMessage());
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

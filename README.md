@@ -36,3 +36,11 @@ SPRING_PROFILES_ACTIVE=secure AZURE_TENANT_ID=<tenant> ./mvnw spring-boot:run
 ```
 
 Los DTOs compartidos están copiados en `src/main/java/com/rutaexpress/contracts`; la fuente de verdad de los contratos está en el repo `Cloud-Native-1` (`contratos/`).
+
+## Kafka
+
+Publica en `shipments.events` (key = shipmentId) y `audit.timeline` (key = eventId) con `JsonSerializer`, `acks=all`, idempotencia y envío posterior al commit. Declara ambos tópicos (3 particiones, 3 réplicas). Variables: `KAFKA_BOOTSTRAP`, `KAFKA_REPLICAS` (usar `1` con un solo broker).
+
+## Capacidad y rol Cliente
+
+Con `CATALOG_URL` definida, pasar a `ASSIGNED` reserva capacidad en catalog (409 si no hay, 502 si catalog no responde). Un `Cliente` puede crear envíos y solo ve los suyos.

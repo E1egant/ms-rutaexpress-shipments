@@ -3,6 +3,8 @@ package com.rutaexpress.shipments.service;
 import com.rutaexpress.contracts.ShipmentStatus;
 import com.rutaexpress.contracts.dto.ShipmentRequest;
 import com.rutaexpress.contracts.dto.ShipmentResponse;
+import com.rutaexpress.shipments.catalog.CapacityClient;
+import com.rutaexpress.shipments.config.CurrentUser;
 import com.rutaexpress.shipments.domain.Shipment;
 import com.rutaexpress.shipments.domain.ShipmentRepository;
 import com.rutaexpress.shipments.exception.InvalidStateTransitionException;
@@ -21,9 +23,12 @@ public class ShipmentService {
     private final ShipmentMapper mapper;
     private final ShipmentEventPublisher eventPublisher;
     private final NotificationPublisher notificationPublisher;
+    private final CapacityClient capacityClient;
 
     public ShipmentService(ShipmentRepository repository, ShipmentMapper mapper,
-            ShipmentEventPublisher eventPublisher, NotificationPublisher notificationPublisher) {
+            ShipmentEventPublisher eventPublisher, NotificationPublisher notificationPublisher,
+            CapacityClient capacityClient) {
+        this.capacityClient = capacityClient;
         this.repository = repository;
         this.mapper = mapper;
         this.eventPublisher = eventPublisher;
@@ -35,8 +40,9 @@ public class ShipmentService {
         validate(request);
         Shipment shipment = mapper.toEntity(request);
         shipment.setTrackingNumber(generateTrackingNumber());
+        shipment.setCreatedBy(CurrentUser.name());
         Shipment saved = repository.save(shipment);
-        eventPublisher.publish(saved);
+        eventPublisher.publish(saved, null);
         notificationPublisher.publish("email", saved.getRecipient().getEmail(),
                 "Envío registrado", "Tu envío " + saved.getTrackingNumber() + " fue registrado.");
         notificationPublisher.publishLabel(saved.getTrackingNumber(), saved.getRecipient().getEmail());
@@ -45,12 +51,19 @@ public class ShipmentService {
 
     @Transactional(readOnly = true)
     public ShipmentResponse findById(Long id) {
-        return mapper.toResponse(load(id));
+        Shipment shipment = load(id);
+        if (CurrentUser.isClientOnly() && !CurrentUser.name().equals(shipment.getCreatedBy())) {
+            throw new ResourceNotFoundException("Shipment", id);
+        }
+        return mapper.toResponse(shipment);
     }
 
     @Transactional(readOnly = true)
     public List<ShipmentResponse> findAll() {
-        return repository.findAll().stream().map(mapper::toResponse).toList();
+        List<Shipment> shipments = CurrentUser.isClientOnly()
+                ? repository.findByCreatedBy(CurrentUser.name())
+                : repository.findAll();
+        return shipments.stream().map(mapper::toResponse).toList();
     }
 
     @Transactional
@@ -59,9 +72,13 @@ public class ShipmentService {
         if (!shipment.getStatus().canTransitionTo(target)) {
             throw new InvalidStateTransitionException(shipment.getStatus(), target);
         }
+        ShipmentStatus previous = shipment.getStatus();
+        if (target == ShipmentStatus.ASSIGNED) {
+            capacityClient.reserve(shipment);
+        }
         shipment.setStatus(target);
         Shipment saved = repository.save(shipment);
-        eventPublisher.publish(saved);
+        eventPublisher.publish(saved, previous);
         if (target == ShipmentStatus.PICKED_UP) {
             notificationPublisher.publishWarehouseTicket(saved.getTrackingNumber(), saved.getRecipient().getEmail());
         }

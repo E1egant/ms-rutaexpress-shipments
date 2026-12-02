@@ -19,12 +19,30 @@ spring:
     username: ${RABBITMQ_USER:rutaexpress}
     password: ${RABBITMQ_PASS:rutaexpress}
   kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
     producer:
-      bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+      client-id: ms-rutaexpress-shipments
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 10
+      compression-type: lz4
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+        linger.ms: 5
+        max.block.ms: 3000
+        request.timeout.ms: 10000
+        delivery.timeout.ms: 30000
 
 rutaexpress:
+  catalog:
+    url: ${CATALOG_URL:}
+  kafka:
+    partitions: ${KAFKA_PARTITIONS:3}
+    replicas: ${KAFKA_REPLICAS:3}
+    events-retention: 7d
+    audit-retention: 30d
   rabbit:
     direct-exchange: cmd.direct
     routing:

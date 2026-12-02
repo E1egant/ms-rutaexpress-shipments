@@ -33,6 +33,9 @@ public class Shipment {
 
     private Long courierId;
 
+    @Column(updatable = false)
+    private String createdBy;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ShipmentStatus status;
@@ -99,6 +102,14 @@ public class Shipment {
 
     public void setCourierId(Long courierId) {
         this.courierId = courierId;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(String createdBy) {
+        this.createdBy = createdBy;
     }
 
     public ShipmentStatus getStatus() {

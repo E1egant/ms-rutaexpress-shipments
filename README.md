@@ -1,5 +1,7 @@
 # ms-rutaexpress-shipments
 
+> Proyecto RutaExpress. Repositorio principal: [Cloud-Native-1](https://github.com/E1egant/Cloud-Native-1).
+
 CRUD de envíos y máquina de estados (CREADO → ACEPTADO → EN_BODEGA → EN_RUTA → ENTREGADO / CANCELADO). Publica comandos a RabbitMQ (`cmd.direct`: `email.send`, `warehouse.ticket`, `label.gen`, con envelope) y Kafka (auditoría/reportes).
 
 Spring Boot 3.3.5, Java 17+, Maven (`./mvnw`). Puerto local: **8081**. Responsable: Diego / Claude (código inicial: opencode).

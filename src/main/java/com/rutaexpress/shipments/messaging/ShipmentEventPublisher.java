@@ -34,7 +34,8 @@ public class ShipmentEventPublisher {
         String actor = CurrentUser.name();
 
         ShipmentEvent event = new ShipmentEvent(eventId, type, 1, shipment.getId(), shipment.getTrackingNumber(),
-                shipment.getStatus(), previous, actor, shipment.getOrigin(), shipment.getDestination(), now);
+                shipment.getStatus(), previous, actor, shipment.getOrigin(), shipment.getDestination(),
+                shipment.getServiceType(), now);
         AuditEvent audit = new AuditEvent(eventId, type, shipment.getId(), shipment.getTrackingNumber(),
                 shipment.getStatus(), previous, actor, SOURCE, now);
 

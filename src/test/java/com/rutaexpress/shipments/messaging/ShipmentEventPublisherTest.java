@@ -36,6 +36,7 @@ class ShipmentEventPublisherTest {
         shipment.setTrackingNumber("RE-1");
         shipment.setOrigin("A");
         shipment.setDestination("B");
+        shipment.setServiceType("Express");
         shipment.setStatus(ShipmentStatus.ASSIGNED);
 
         publisher.publish(shipment, ShipmentStatus.CREATED);
@@ -50,7 +51,7 @@ class ShipmentEventPublisherTest {
             ConsumerRecord<String, String> event = records.records("shipments.events").iterator().next();
             assertThat(event.key()).isEqualTo("7");
             assertThat(event.value()).contains("\"previousStatus\":\"CREATED\"", "\"actor\":\"anonymous\"",
-                    "\"occurredAt\":\"20");
+                    "\"serviceType\":\"Express\"", "\"occurredAt\":\"20");
             assertThat(records.records("audit.timeline").iterator().next().value())
                     .contains("\"source\":\"ms-rutaexpress-shipments\"");
         }

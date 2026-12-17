@@ -33,6 +33,9 @@ public class Shipment {
 
     private Long courierId;
 
+    @Column(nullable = false)
+    private String serviceType;
+
     @Column(updatable = false)
     private String createdBy;
 
@@ -102,6 +105,14 @@ public class Shipment {
 
     public void setCourierId(Long courierId) {
         this.courierId = courierId;
+    }
+
+    public String getServiceType() {
+        return serviceType;
+    }
+
+    public void setServiceType(String serviceType) {
+        this.serviceType = serviceType;
     }
 
     public String getCreatedBy() {

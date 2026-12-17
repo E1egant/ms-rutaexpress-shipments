@@ -57,7 +57,7 @@ class ShipmentServiceTest {
             return s;
         });
 
-        ShipmentRequest request = new ShipmentRequest("A", "B", null,
+        ShipmentRequest request = new ShipmentRequest("A", "B", null, "Express",
                 new RecipientDto("Ana", "123", "a@x.com", "Calle 1"),
                 new PackageDto(1.0, 0.5, "caja"));
 
@@ -65,6 +65,7 @@ class ShipmentServiceTest {
 
         assertThat(response.id()).isEqualTo(1L);
         assertThat(response.trackingNumber()).startsWith("RE-");
+        assertThat(response.serviceType()).isEqualTo("Express");
         assertThat(response.status()).isEqualTo(ShipmentStatus.CREATED);
         verify(eventPublisher).publish(any(Shipment.class), isNull());
         verify(notificationPublisher).publish(eq("email"), eq("a@x.com"), anyString(), anyString());
@@ -73,12 +74,29 @@ class ShipmentServiceTest {
 
     @Test
     void createRejectsMissingFields() {
-        ShipmentRequest request = new ShipmentRequest("", "B", null,
+        ShipmentRequest request = new ShipmentRequest("", "B", null, null,
                 new RecipientDto("Ana", "123", "a@x.com", "Calle 1"),
                 new PackageDto(1.0, 0.5, "caja"));
 
         assertThatThrownBy(() -> service.create(request))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void createDefaultsServiceTypeWhenMissing() {
+        when(repository.save(any(Shipment.class))).thenAnswer(inv -> {
+            Shipment s = inv.getArgument(0);
+            s.setId(2L);
+            return s;
+        });
+
+        ShipmentRequest request = new ShipmentRequest("A", "B", null, "  ",
+                new RecipientDto("Ana", "123", "a@x.com", "Calle 1"),
+                new PackageDto(1.0, 0.5, "caja"));
+
+        ShipmentResponse response = service.create(request);
+
+        assertThat(response.serviceType()).isEqualTo("Estándar");
     }
 
     @Test

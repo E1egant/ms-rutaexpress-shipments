@@ -18,6 +18,7 @@ public class ShipmentMapper {
         shipment.setOrigin(request.origin());
         shipment.setDestination(request.destination());
         shipment.setCourierId(request.courierId());
+        shipment.setServiceType(defaultServiceType(request.serviceType()));
         shipment.setStatus(ShipmentStatus.CREATED);
         shipment.setRecipient(toRecipient(request.recipient()));
         shipment.setPackageInfo(toPackageInfo(request.packageInfo()));
@@ -31,11 +32,16 @@ public class ShipmentMapper {
                 shipment.getOrigin(),
                 shipment.getDestination(),
                 shipment.getCourierId(),
+                shipment.getServiceType(),
                 shipment.getStatus(),
                 toRecipientDto(shipment.getRecipient()),
                 toPackageDto(shipment.getPackageInfo()),
                 shipment.getCreatedAt(),
                 shipment.getUpdatedAt());
+    }
+
+    private String defaultServiceType(String serviceType) {
+        return serviceType == null || serviceType.isBlank() ? "Estándar" : serviceType.trim();
     }
 
     private Recipient toRecipient(RecipientDto dto) {

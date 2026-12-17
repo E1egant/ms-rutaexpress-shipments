@@ -12,6 +12,7 @@ public record ShipmentResponse(
         String origin,
         String destination,
         Long courierId,
+        String serviceType,
         ShipmentStatus status,
         RecipientDto recipient,
         PackageDto packageInfo,
